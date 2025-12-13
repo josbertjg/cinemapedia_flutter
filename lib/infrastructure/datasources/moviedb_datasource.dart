@@ -1,19 +1,11 @@
-import 'package:cinemapedia/config/constants/enviroment.dart';
+import 'package:cinemapedia/config/api/dio.dart';
 import 'package:cinemapedia/domain/datasources/movies_datasource.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:cinemapedia/infrastructure/mappers/movie_mapper.dart';
 import 'package:cinemapedia/infrastructure/models/moviedb/movie_details.dart';
 import 'package:cinemapedia/infrastructure/models/moviedb/moviedb_response.dart';
-import 'package:dio/dio.dart';
 
 class MoviedbDatasource extends MoviesDatasource {
-  final dio = Dio(BaseOptions(
-      baseUrl: "https://api.themoviedb.org/3",
-      queryParameters: {
-        "api_key": Enviroment.theMovieDbKey,
-        "language": "es-MX"
-      }));
-
   List<Movie> _jsonToMovies(Map<String, dynamic> json) {
     final movieDbResponse = MovieDbResponse.fromJson(json);
 
