@@ -16,8 +16,8 @@ class MovieMapper {
       popularity: moviedb.popularity,
       posterPath: moviedb.posterPath != ""
           ? "https://image.tmdb.org/t/p/w500${moviedb.posterPath}"
-          : "no-poster",
-      releaseDate: moviedb.releaseDate,
+          : "https://fireteller.com.au/wp-content/uploads/2020/09/Poster_Not_Available2.jpg",
+      releaseDate: moviedb.releaseDate ?? DateTime.now(),
       title: moviedb.title,
       video: moviedb.video,
       voteAverage: moviedb.voteAverage,

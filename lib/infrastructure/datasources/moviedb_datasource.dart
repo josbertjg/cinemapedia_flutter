@@ -8,7 +8,6 @@ import 'package:cinemapedia/infrastructure/models/moviedb/moviedb_response.dart'
 class MoviedbDatasource extends MoviesDatasource {
   List<Movie> _jsonToMovies(Map<String, dynamic> json) {
     final movieDbResponse = MovieDbResponse.fromJson(json);
-
     final List<Movie> movies = movieDbResponse.results
         .where((movie) => movie.posterPath != "no-poster")
         .map((movie) => MovieMapper.movieDBToEntity(movie))
@@ -55,5 +54,13 @@ class MoviedbDatasource extends MoviesDatasource {
     final movieDetail = MovieDetail.fromJson(response.data);
     final movie = MovieMapper.movieDetailsToEntity(movieDetail);
     return movie;
+  }
+
+  @override
+  Future<List<Movie>> searchMovies(String query) async {
+    if (query.isEmpty) return [];
+    final response =
+        await dio.get("/search/movie", queryParameters: {"query": query});
+    return _jsonToMovies(response.data);
   }
 }
