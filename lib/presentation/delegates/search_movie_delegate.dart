@@ -4,6 +4,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/config/helpers/human_formats.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 typedef SearchMoviesCallback = Future<List<Movie>> Function(String query);
 typedef MovieSelectedCallback = void Function(BuildContext context,
@@ -45,12 +46,21 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
       stream: debouncedMovies.stream,
       builder: (context, snapshot) {
         final movies = snapshot.data ?? [];
-        return ListView.builder(
-            itemCount: movies.length,
-            itemBuilder: (context, index) => _MovieItem(
-                  movie: movies[index],
-                  onMovieSelected: handleClose,
-                ));
+        return StreamBuilder(
+            initialData: false,
+            stream: isLoadingStream.stream,
+            builder: (context, snapshot) {
+              return ListView.builder(
+                  itemCount: movies.length,
+                  itemBuilder: (context, index) {
+                    final isLoading = snapshot.data ?? false;
+                    return Skeletonizer(
+                        enabled: isLoading,
+                        child: _MovieItem(
+                            movie: movies[index],
+                            onMovieSelected: handleClose));
+                  });
+            });
       },
     );
   }
