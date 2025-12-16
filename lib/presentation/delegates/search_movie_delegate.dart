@@ -11,8 +11,9 @@ typedef MovieSelectedCallback = void Function(BuildContext context,
 
 class SearchMovieDelegate extends SearchDelegate<Movie?> {
   final SearchMoviesCallback searchMovies;
-  final List<Movie> initialMovies;
+  List<Movie> initialMovies;
   StreamController<List<Movie>> debouncedMovies = StreamController.broadcast();
+  StreamController<bool> isLoadingStream = StreamController.broadcast();
   Timer? _debounceTimer;
 
   SearchMovieDelegate(
@@ -20,9 +21,12 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
 
   void _onQueryChanged(String query) {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+    isLoadingStream.add(true);
     _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
       final movies = await searchMovies(query);
+      initialMovies = movies;
       debouncedMovies.add(movies);
+      isLoadingStream.add(false);
     });
   }
 
@@ -35,34 +39,7 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
     close(context, movie);
   }
 
-  @override
-  String get searchFieldLabel => 'Buscar película';
-
-  @override
-  List<Widget>? buildActions(BuildContext context) {
-    return [
-      FadeIn(
-          animate: query.isNotEmpty,
-          child: IconButton(
-              onPressed: () => query = "", icon: const Icon(Icons.clear))),
-    ];
-  }
-
-  @override
-  Widget? buildLeading(BuildContext context) {
-    return IconButton(
-        onPressed: () => handleClose(context),
-        icon: const Icon(Icons.arrow_back_ios_new_outlined));
-  }
-
-  @override
-  Widget buildResults(BuildContext context) {
-    return const Text("buildResults");
-  }
-
-  @override
-  Widget buildSuggestions(BuildContext context) {
-    _onQueryChanged(query);
+  Widget buildResultsAndSuggestions() {
     return StreamBuilder(
       initialData: initialMovies,
       stream: debouncedMovies.stream,
@@ -76,6 +53,56 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
                 ));
       },
     );
+  }
+
+  @override
+  String get searchFieldLabel => 'Buscar película';
+
+  @override
+  List<Widget>? buildActions(BuildContext context) {
+    return [
+      StreamBuilder(
+          initialData: false,
+          stream: isLoadingStream.stream,
+          builder: (context, snapshot) {
+            final isLoading = snapshot.data ?? false;
+
+            return isLoading
+                ? FadeIn(
+                    animate: query.isNotEmpty,
+                    child: SpinPerfect(
+                      duration: const Duration(seconds: 5),
+                      spins: 10,
+                      infinite: true,
+                      child: IconButton(
+                          onPressed: () => query = "",
+                          icon: const Icon(Icons.refresh_rounded)),
+                    ))
+                : FadeIn(
+                    animate: query.isNotEmpty,
+                    child: IconButton(
+                        onPressed: () => query = "",
+                        icon: const Icon(Icons.clear)));
+          })
+    ];
+  }
+
+  @override
+  Widget? buildLeading(BuildContext context) {
+    return IconButton(
+        onPressed: () => handleClose(context),
+        icon: const Icon(Icons.arrow_back_ios_new_outlined));
+  }
+
+  @override
+  Widget buildResults(BuildContext context) {
+    return buildResultsAndSuggestions();
+  }
+
+  @override
+  Widget buildSuggestions(BuildContext context) {
+    _onQueryChanged(query);
+    return buildResultsAndSuggestions();
   }
 }
 
