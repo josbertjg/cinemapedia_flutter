@@ -183,6 +183,14 @@ class _CustomSliverAppBar extends StatelessWidget {
       backgroundColor: Colors.black,
       expandedHeight: size.height * 0.7,
       foregroundColor: Colors.white,
+      actions: [
+        IconButton(
+            onPressed: () {},
+            icon: const Icon(
+              Icons.favorite,
+              color: Colors.red,
+            ))
+      ],
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           children: [
@@ -196,29 +204,44 @@ class _CustomSliverAppBar extends StatelessWidget {
                 },
               ),
             ),
-            const SizedBox.expand(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: [0.7, 1.0],
-                        colors: [Colors.transparent, Colors.black87])),
-              ),
+            //Sombra del centro
+            const _CustomGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
             ),
-            const SizedBox.expand(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                        begin: Alignment.bottomRight,
-                        end: Alignment.topLeft,
-                        stops: [0.7, 1.0],
-                        colors: [Colors.transparent, Colors.black87])),
-              ),
+            // Sombra del boton de back
+            const _CustomGradient(
+              begin: Alignment.bottomRight,
+              end: Alignment.topLeft,
+            ),
+            // Sombra del boton de favorito
+            const _CustomGradient(
+              begin: Alignment.bottomLeft,
+              end: Alignment.topRight,
             )
           ],
         ),
         titlePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      ),
+    );
+  }
+}
+
+class _CustomGradient extends StatelessWidget {
+  final Alignment begin;
+  final Alignment end;
+  const _CustomGradient({required this.begin, required this.end});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.expand(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+            gradient: LinearGradient(
+                begin: begin,
+                end: end,
+                stops: const [0.7, 1.0],
+                colors: const [Colors.transparent, Colors.black87])),
       ),
     );
   }
