@@ -52,13 +52,13 @@ class DriftDatasourceImpl extends LocalStorageDatasource {
   }
 
   @override
-  Future<void> toggleFavoriteMovie(Movie movie) async {
+  Future<bool> toggleFavoriteMovie(Movie movie) async {
     final isFavorite = await isFavoriteMovie(movie.id);
     if (isFavorite) {
       final deleteQuery = database.delete(database.favoriteMovies)
         ..where((table) => table.movieId.equals(movie.id));
       await deleteQuery.go();
-      return;
+      return false; // Ya no es favorito
     }
 
     await database.into(database.favoriteMovies).insert(
@@ -69,5 +69,6 @@ class DriftDatasourceImpl extends LocalStorageDatasource {
             posterPath: movie.posterPath,
             title: movie.title,
             voteAverage: Value(movie.voteAverage)));
+    return true; // Ahora es favorito
   }
 }

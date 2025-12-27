@@ -13,7 +13,7 @@ part 'database.g.dart';
 
 class FavoriteMovies extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get movieId => integer().named("movie_id")();
+  IntColumn get movieId => integer().named("movie_id").unique()();
   TextColumn get backdropPath => text().named("backdrop_path")();
   TextColumn get originalTitle => text().named("original_title")();
   TextColumn get posterPath => text().named("poster_path")();
@@ -30,7 +30,28 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (Migrator m) async {
+          await m.createAll();
+        },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            // Eliminar duplicados manteniendo solo el primero por movieId
+            await customStatement('''
+              DELETE FROM favorite_movies 
+              WHERE id NOT IN (
+                SELECT MIN(id) FROM favorite_movies GROUP BY movie_id
+              )
+            ''');
+            // Agregar el constraint UNIQUE
+            await customStatement(
+                'CREATE UNIQUE INDEX IF NOT EXISTS idx_movie_id ON favorite_movies(movie_id)');
+          }
+        },
+      );
 
   static QueryExecutor _openConnection() {
     return driftDatabase(

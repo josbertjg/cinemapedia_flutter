@@ -16,6 +16,6 @@ class LocalStorageRepositoryImpl extends LocalStorageRepository {
       datasource.loadFavoriteMovies(limit: limit, offset: offset);
 
   @override
-  Future<void> toggleFavoriteMovie(Movie movie) =>
+  Future<bool> toggleFavoriteMovie(Movie movie) =>
       datasource.toggleFavoriteMovie(movie);
 }

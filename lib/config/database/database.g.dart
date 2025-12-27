@@ -23,7 +23,9 @@ class $FavoriteMoviesTable extends FavoriteMovies
   @override
   late final GeneratedColumn<int> movieId = GeneratedColumn<int>(
       'movie_id', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
   static const VerificationMeta _backdropPathMeta =
       const VerificationMeta('backdropPath');
   @override
