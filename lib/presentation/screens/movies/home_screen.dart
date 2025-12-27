@@ -10,7 +10,7 @@ class HomeScreen extends StatelessWidget {
 
   final List<Widget> viewRoutes = const [
     HomeView(),
-    CategoriesView(),
+    PopularView(),
     FavoritesView()
   ];
 

@@ -5,15 +5,15 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 class MoviesMasonry extends StatefulWidget {
   final List<Movie> movies;
-  final Future<List<Movie>> Function()? loadNextPage;
+  final VoidCallback? loadNextPage;
 
   const MoviesMasonry({super.key, required this.movies, this.loadNextPage});
 
   @override
-  State<MoviesMasonry> createState() => _MovissMasonryState();
+  State<MoviesMasonry> createState() => _MoviesMasonryState();
 }
 
-class _MovissMasonryState extends State<MoviesMasonry> {
+class _MoviesMasonryState extends State<MoviesMasonry> {
   bool isLastPage = false;
   bool isLoading = false;
   final scrollController = ScrollController();
@@ -21,10 +21,12 @@ class _MovissMasonryState extends State<MoviesMasonry> {
   @override
   void initState() {
     scrollController.addListener(() {
+      if (widget.loadNextPage == null) return;
+
       // Si el scroll esta al final o cerca de unos 200px, aqui llamar el loadNextPage
       if (scrollController.position.pixels + 200 >=
           scrollController.position.maxScrollExtent) {
-        loadNextMoviesPage();
+        widget.loadNextPage!();
       }
     });
     super.initState();
@@ -34,17 +36,6 @@ class _MovissMasonryState extends State<MoviesMasonry> {
   void dispose() {
     scrollController.dispose();
     super.dispose();
-  }
-
-  void loadNextMoviesPage() async {
-    if (isLoading || isLastPage || widget.loadNextPage == null) return;
-    isLoading = true;
-    await widget.loadNextPage!();
-    isLoading = false;
-
-    if (widget.movies.isEmpty) {
-      isLastPage = true;
-    }
   }
 
   @override
